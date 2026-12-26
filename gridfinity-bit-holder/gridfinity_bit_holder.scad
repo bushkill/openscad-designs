@@ -17,6 +17,8 @@
  *
  * HOW TO USE (in the Customizer)
  *   1. bit_labels        Your sizes, separated by commas. One hole per size.
+ *                        Short labels print larger: for a Torx set, use
+ *                        "10,15,20" and let the title say TORX.
  *   2. title             Text on top, such as "TORX" or "BITS".
  *                        Leave it empty for no text.
  *   3. bit_length        Overall length of your bits, in mm.
@@ -31,7 +33,8 @@
  *   - 0.4 mm nozzle, 3 walls, 15% infill.
  *
  * CHECK THE FIT FIRST
- *   Enter a single size and print that before the full block.
+ *   Turn on test_piece to print one small hole with its label, then turn
+ *   it off for the full block.
  *   - Too loose:    raise grip
  *   - Too tight:    lower grip
  *   - Won't go in:  raise slack
@@ -41,12 +44,15 @@
  *   - The springs need at least 32 mm of the bit inside the hole.
  *     Shorter bits, such as standard 25 mm ones, will slide freely.
  *
+ * v1.1 (2026-12-26)
+ *              - Larger, raised size labels that are easier to read
+ *              - Added a small test piece
  * v1.0 (2026-12-26)
  *              - First release
  */
 /* [Bits] */
 // Sizes, separated by commas. One hole is made for each.
-bit_labels = "T5,T6,T7,T8,T9,T10,T15,T20,T25,T27,T30,T40, T45";
+bit_labels = "5,6,7,8,10,15,20,25,27,30,40";
 // Number of bits. 0 = one per label. More than the labels adds blank holes.
 bit_count = 0; // [0:1:60]
 // Overall length of a bit (mm)
@@ -77,12 +83,16 @@ leaf = 0.9; // [0.8:0.05:1.4]
 /* [Look] */
 // Text on the top. Leave empty for none
 title = "TORX";
-// Engraving depth (mm)
+// Raised size labels. Turn off to engrave them instead
+raised_labels = true;
+// Height of raised labels, and depth of engraving (mm)
 engrave = 0.6; // [0.2:0.1:1]
 // Text font
 label_font = "Liberation Sans:style=Bold";
 // Stand the block on its back wall, ready to print
 print_ready = true;
+// Make only a small one-hole piece, to check the fit and the label
+test_piece = false;
 // Show grey bits in the preview (never exported)
 show_bits = true;
 
@@ -240,12 +250,15 @@ module bump() {
     }
 }
 
-module label(t) {
-    size = 3.2;
-    squeeze = min(1, (pitch - 1.4) / (len(t) * 2.55)); // keeps long names clear of their neighbors
-    translate([0, -eps, channel / 2 + 0.7]) along_y(engrave + eps)
-        scale([squeeze, 1]) text(t, size = size, font = label_font, halign = "center", $fn = 24);
+// Short labels are widened and long ones narrowed to suit the space above a hole
+module label_shape(t) {
+    size = 4;
+    stretch = min(1.25, (pitch - 1.4) / (len(t) * size * 0.8));
+    translate([0, channel / 2 + 0.45]) offset(r = 0.06) scale([stretch, 1])
+        text(t, size = size, font = label_font, halign = "center", $fn = 24);
 }
+module label_raised(t) { translate([0, -engrave, 0]) along_y(engrave + 0.2) label_shape(t); }
+module label_cut(t) { translate([0, -eps, 0]) along_y(engrave + eps) label_shape(t); }
 
 module title_cut() {
     room = length - face_y(0);
@@ -263,12 +276,34 @@ module holder() {
         for (i = [0:rows - 1], k = [0:row_n(i) - 1]) translate([hole_x(i, k), face_y(i), row_z(i)]) {
             channel_cut();
             n = before(i) + k;
-            if (n < len(labels)) label(labels[n]);
+            if (n < len(labels) && !raised_labels) label_cut(labels[n]);
         }
         if (len(title) > 0) title_cut();
     }
-    if (has_spring) for (i = [0:rows - 1], k = [0:row_n(i) - 1])
-        translate([hole_x(i, k), face_y(i), row_z(i)]) bump();
+    for (i = [0:rows - 1], k = [0:row_n(i) - 1]) translate([hole_x(i, k), face_y(i), row_z(i)]) {
+        if (has_spring) bump();
+        n = before(i) + k;
+        if (n < len(labels) && raised_labels) label_raised(labels[n]);
+    }
+}
+
+// One hole with the longest label, cut the same way as in the full block
+test_length = depth + back_wall;
+module tester() {
+    longest = len(labels) > 0 ? max([for (t = labels) len(t)]) : 0;
+    long_ones = [for (t = labels) if (len(t) == longest) t];
+    name = longest > 0 ? long_ones[len(long_ones) - 1] : "";
+    w = pitch + 4;
+    low = channel / 2 + 2.4;
+    translate([0, 0, low]) {
+        difference() {
+            translate([-w / 2, 0, -low]) cube([w, test_length, low + channel / 2 + row_gap - 0.2]);
+            channel_cut();
+            if (!raised_labels) label_cut(name);
+        }
+        if (has_spring) bump();
+        if (raised_labels) label_raised(name);
+    }
 }
 
 module sample_bits() {
@@ -280,10 +315,13 @@ module sample_bits() {
         }
 }
 
-module placed() {
-    if (print_ready) translate([0, 0, length]) rotate([-90, 0, 0]) children();
+module placed(l) {
+    if (print_ready) translate([0, 0, l]) rotate([-90, 0, 0]) children();
     else children();
 }
 
-placed() holder();
-if (show_bits) %placed() sample_bits();
+if (test_piece) placed(test_length) tester();
+else {
+    placed(length) holder();
+    if (show_bits) %placed(length) sample_bits();
+}
