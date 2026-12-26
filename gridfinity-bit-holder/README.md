@@ -2,24 +2,26 @@
 
 A parametric, low-profile Gridfinity holder for hex-shank driver bits, written in OpenSCAD.
 
-![Printed holder with 11 Torx bits, seen from above](photo.jpg)
+![Printed holder with 12 Torx bits: the engraved sizes, and the bit tips from above](cover.jpg)
 
 Bits lie flat in stepped rows, so the holder fits drawers that are too shallow to stand them up. A printed spring in each hole grips the bit by friction. Works with Torx, Phillips, Pozidriv, hex, square, slotted and other bits.
 
-- Enter your own sizes, and each hole gets a label
+- Enter your own sizes, and they are engraved on top, laid out like the holes
 - Rows, height and Gridfinity size are worked out for you
 - Every tip shows from above
 - Prints in one piece without supports
 
-For example, 11 bits (50 mm long) fit a 1x2 block that is 42 mm tall. The 13 sizes listed in the file by default make a 2x2 block that is 30.4 mm tall.
+The default settings make a 1x2 block for 12 Torx bits (50 mm long) that is 42 mm tall.
 
-![The same holder standing up, showing the bit tips](photo-tips.jpg)
+| Sizes | Tips | Side | Gridfinity base |
+|---|---|---|---|
+| ![Sizes engraved on top](photo.jpg) | ![Bit tips from above](photo-tips.jpg) | ![Stepped rows from the side](photo-side.jpg) | ![Gridfinity feet](photo-bottom.jpg) |
 
 ## Quick start
 
 1. Open `gridfinity_bit_holder.scad` in [OpenSCAD](https://openscad.org/) (tested with version 2021.01).
 2. Show the Customizer panel from the Window or View menu.
-3. Type your sizes into `bit_labels`, separated by commas, such as `PH2,T10,T15,5/32`.
+3. Type your sizes into `bit_labels`, separated by commas, such as `PH2,T10,T15,5/32`. Short labels are easiest to read, so for a Torx set use `10,15,20` and let the title say TORX.
 4. Set `title`, `bit_length` and `drawer_clearance`.
 5. Press **F5** to preview, **F6** to render, then export an STL.
 
@@ -27,7 +29,7 @@ If something can't fit, the console says which setting to change.
 
 ## Print a test first
 
-Enter a single size and print that before the full block. Push the bit in hex end first, then point the hole down. The bit should stay put, and slide out with a light pull.
+Turn on `test_piece` to make one small hole with its label, and print that before the full block. Small pieces print cleaner two at a time, because each layer gets longer to cool. Push the bit in hex end first, then point the hole down. The bit should stay put, and slide out with a light pull.
 
 | What happens | What to change |
 |---|---|
@@ -52,7 +54,7 @@ The block is tall for its base, so add a brim if your prints tend to come loose.
 
 | Setting | Default | What it does |
 |---|---|---|
-| `bit_labels` | T5 to T45 | Your sizes, separated by commas. One hole per size |
+| `bit_labels` | 5 to 40 (Torx) | Your sizes, separated by commas. One hole per size |
 | `bit_count` | 0 | Number of holes. 0 means one per label. A higher number adds blank holes |
 | `bit_length` | 50 | Overall length of a bit (mm) |
 | `bit_flats` | 6.35 | Hex shank across the flats (mm). 6.35 is 1/4 inch |
@@ -64,9 +66,12 @@ The block is tall for its base, so add a brim if your prints tend to come loose.
 | `grip` | 0.3 | Spring squeeze on the bit (mm) |
 | `leaf` | 0.9 | Spring thickness (mm) |
 | `title` | TORX | Text on top. Leave it empty for none |
-| `engrave` | 0.6 | Engraving depth (mm) |
+| `text_angle` | 180 | Which way the top text reads. 0 is from the front, 180 is with the tips pointing up |
+| `hole_labels` | off | Also puts small raised labels above the holes. These need a fine nozzle |
+| `engrave` | 0.6 | Engraving depth, and height of raised labels (mm) |
 | `label_font` | Liberation Sans Bold | Font for the labels and title |
 | `print_ready` | on | Stands the block up, ready to print |
+| `test_piece` | off | Makes only a small one-hole piece, to check the fit and label |
 | `show_bits` | on | Shows grey bits in the preview. They are never exported |
 
 ## Good to know
@@ -86,4 +91,6 @@ Compatible with [Gridfinity](https://gridfinity.xyz/), created by Zack Freedman 
 
 ## Changes
 
+- **v1.2** (2026-12-26): size labels moved to the top, where they print clearly
+- **v1.1** (2026-12-26): larger, raised size labels, and a small test piece
 - **v1.0** (2026-12-26): first release

@@ -17,8 +17,7 @@
  *
  * HOW TO USE (in the Customizer)
  *   1. bit_labels        Your sizes, separated by commas. One hole per size.
- *                        Short labels print larger: for a Torx set, use
- *                        "10,15,20" and let the title say TORX.
+ *                        They are engraved on top, laid out like the holes.
  *   2. title             Text on top, such as "TORX" or "BITS".
  *                        Leave it empty for no text.
  *   3. bit_length        Overall length of your bits, in mm.
@@ -34,7 +33,7 @@
  *
  * CHECK THE FIT FIRST
  *   Turn on test_piece to print one small hole with its label, then turn
- *   it off for the full block.
+ *   it off for the full block. Small pieces print cleaner two at a time.
  *   - Too loose:    raise grip
  *   - Too tight:    lower grip
  *   - Won't go in:  raise slack
@@ -44,15 +43,18 @@
  *   - The springs need at least 32 mm of the bit inside the hole.
  *     Shorter bits, such as standard 25 mm ones, will slide freely.
  *
+ * v1.2 (2026-12-26)
+ *              - Size labels moved to the top, where they print clearly
+ *              - Added text_angle to turn the top text around
  * v1.1 (2026-12-26)
- *              - Larger, raised size labels that are easier to read
+ *              - Larger, raised size labels
  *              - Added a small test piece
  * v1.0 (2026-12-26)
  *              - First release
  */
 /* [Bits] */
 // Sizes, separated by commas. One hole is made for each.
-bit_labels = "5,6,7,8,10,15,20,25,27,30,40";
+bit_labels = "5,6,7,8,9,10,15,20,25,27,30,40";
 // Number of bits. 0 = one per label. More than the labels adds blank holes.
 bit_count = 0; // [0:1:60]
 // Overall length of a bit (mm)
@@ -83,9 +85,11 @@ leaf = 0.9; // [0.8:0.05:1.4]
 /* [Look] */
 // Text on the top. Leave empty for none
 title = "TORX";
-// Raised size labels. Turn off to engrave them instead
-raised_labels = true;
-// Height of raised labels, and depth of engraving (mm)
+// Which way the top text reads. 0 = from the front, 180 = with the tips pointing up
+text_angle = 180; // [0:180:180]
+// Also put small raised labels above the holes. These need a fine nozzle
+hole_labels = false;
+// Engraving depth, and height of raised labels (mm)
 engrave = 0.6; // [0.2:0.1:1]
 // Text font
 label_font = "Liberation Sans:style=Bold";
@@ -250,22 +254,41 @@ module bump() {
     }
 }
 
-// Short labels are widened and long ones narrowed to suit the space above a hole
-module label_shape(t) {
+// Small raised labels on the face with the holes
+module hole_label(t) {
     size = 4;
     stretch = min(1.25, (pitch - 1.4) / (len(t) * size * 0.8));
-    translate([0, channel / 2 + 0.45]) offset(r = 0.06) scale([stretch, 1])
-        text(t, size = size, font = label_font, halign = "center", $fn = 24);
+    translate([0, -engrave, 0]) along_y(engrave + 0.2)
+        translate([0, channel / 2 + 0.45]) offset(r = 0.06) scale([stretch, 1])
+            text(t, size = size, font = label_font, halign = "center", $fn = 24);
 }
-module label_raised(t) { translate([0, -engrave, 0]) along_y(engrave + 0.2) label_shape(t); }
-module label_cut(t) { translate([0, -eps, 0]) along_y(engrave + eps) label_shape(t); }
 
-module title_cut() {
-    room = length - face_y(0);
-    size = min(7.5, (width - 6) / max(1, len(title)) * 1.05);
-    translate([0, face_y(0) + room / 2, height - engrave]) linear_extrude(engrave + 1)
-        rotate(180) text(title, size = size, font = label_font, halign = "center", valign = "center");
+// The top is a wall while printing, so text comes out much cleaner there. The
+// sizes are laid out like the holes, as you see them when reading the text.
+// Each is in line with its own hole, and the lowest row is nearest the holes.
+deck = length - face_y(0);
+map_pitch = min(7.6, (deck - 1.5) / rows);
+map_size = min(4.8, map_pitch - 2);
+map_end = len(labels) > 0 ? 1.2 + rows * map_pitch : 0;
+title_size = min(7.5, (width - 6) / max(1, len(title)) * 1.05, deck - map_end - 3);
+
+module top_text(t, size, most) {
+    rotate(text_angle) scale([min(1, most / (len(t) * size * 0.8)), 1])
+        text(t, size = size, font = label_font, halign = "center", valign = "center", $fn = 24);
 }
+module top_cut() {
+    translate([0, face_y(0), height - engrave]) linear_extrude(engrave + 1) {
+        for (i = [0:rows - 1], k = [0:row_n(i) - 1]) {
+            n = before(i) + k;
+            if (n < len(labels))
+                translate([hole_x(i, k), 1.2 + (rows - i - 0.5) * map_pitch]) top_text(labels[n], map_size, pitch - 1.4);
+        }
+        if (len(title) > 0 && title_size >= 3)
+            translate([0, (map_end + deck) / 2]) rotate(text_angle)
+                text(title, size = title_size, font = label_font, halign = "center", valign = "center");
+    }
+}
+if (len(title) > 0 && title_size < 3) echo("WARNING: no room for the title above the sizes, so it is left out.");
 
 module holder() {
     difference() {
@@ -275,15 +298,13 @@ module holder() {
         }
         for (i = [0:rows - 1], k = [0:row_n(i) - 1]) translate([hole_x(i, k), face_y(i), row_z(i)]) {
             channel_cut();
-            n = before(i) + k;
-            if (n < len(labels) && !raised_labels) label_cut(labels[n]);
         }
-        if (len(title) > 0) title_cut();
+        top_cut();
     }
     for (i = [0:rows - 1], k = [0:row_n(i) - 1]) translate([hole_x(i, k), face_y(i), row_z(i)]) {
         if (has_spring) bump();
         n = before(i) + k;
-        if (n < len(labels) && raised_labels) label_raised(labels[n]);
+        if (n < len(labels) && hole_labels) hole_label(labels[n]);
     }
 }
 
@@ -299,10 +320,11 @@ module tester() {
         difference() {
             translate([-w / 2, 0, -low]) cube([w, test_length, low + channel / 2 + row_gap - 0.2]);
             channel_cut();
-            if (!raised_labels) label_cut(name);
+            translate([0, 9, channel / 2 + row_gap - 0.2 - engrave]) linear_extrude(engrave + 1)
+                top_text(name, map_size, pitch - 1.4);
         }
         if (has_spring) bump();
-        if (raised_labels) label_raised(name);
+        if (hole_labels) hole_label(name);
     }
 }
 
