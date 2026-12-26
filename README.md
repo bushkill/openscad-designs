@@ -6,7 +6,7 @@ Parametric OpenSCAD designs for 3D printing, by Bushkill.
 |---|---|---|
 | [Gridfinity Hex Bit Holder](gridfinity-bit-holder/) | Low-profile Gridfinity holder for hex-shank driver bits. Enter your own sizes | CC BY-SA 4.0 |
 
-![Gridfinity Hex Bit Holder](gridfinity-bit-holder/photo.jpg)
+![Gridfinity Hex Bit Holder](gridfinity-bit-holder/cover.jpg)
 
 ## Using a design
 
