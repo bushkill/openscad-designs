@@ -81,6 +81,12 @@ The block is tall for its base, so add a brim if your prints tend to come loose.
 - **Baseplates:** magnetic or solid-floor baseplates can lift the block. Measure yours and set `baseplate_allowance` to match.
 - **Magnets:** there are no magnet holes.
 
+## Also on
+
+- [Printables](https://www.printables.com/model/1980784-gridfinity-hex-bit-holder-parametric-low-profile)
+- [Thingiverse](https://www.thingiverse.com/thing:7460631)
+- [Thangs](https://thangs.com/designer/bushkill/3d-model/Gridfinity%20Hex%20Bit%20Holder-1689048)
+
 ## Credits and license
 
 Copyright Bushkill, 2026. Designed with help from Claude (Anthropic).
