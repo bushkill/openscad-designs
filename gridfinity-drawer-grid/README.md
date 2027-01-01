@@ -1,21 +1,30 @@
-# Gridfinity Drawer Grid
+# Gridfinity Drawer Grid: Customizable Baseplate for Any Drawer Size
 
-A parametric Gridfinity baseplate for any drawer size, split into sections that fit your printer, written in OpenSCAD.
+A parametric Gridfinity baseplate, written in OpenSCAD. Enter the size of your drawer, tool box or case, cut out anything in the way, and it makes a grid that fits, split into sections for your printer.
 
-![Computer preview of the default grid, in four colored sections](preview.png)
+![Four grids made with different settings: rectangle, L shape, U shape and hollow](cover.jpg)
 
-*Computer preview, not a photo. Each color is a separate section.*
+*Computer previews. Each color is a separate section.*
 
-> **Not test printed yet.** The model renders cleanly, but the joints between sections have only been checked on the computer. Print the tab test below before a full grid.
-
-Enter the inside size of your drawer. The design fits in as many 42 mm squares as it can, and fills the space left over with a border so the grid can't slide around.
-
-- Splits into sections that fit your bed, trying both directions to use the fewest
+- **Any size:** fits in as many 42 mm squares as it can, and fills the space left over with a border so the grid can't slide around
+- **Any shape:** up to four cutouts, for L, U and hollow shapes, or to go around a handle or a post
+- **Any printer:** splits into sections that fit your bed, trying both directions to use the fewest
+- **Your layout:** push the squares to one side or center them, and open up wide borders to save filament
 - Small dovetail tabs line the sections up
-- Up to four cutouts, for L, U and hollow shapes
 - Prints flat without supports
 
 The default settings fill a 500 x 400 mm drawer with 11 x 9 squares, in four sections for a 350 x 350 mm bed.
+
+## Shapes to start from
+
+These are the settings behind the picture above. Anything not listed is left at its default.
+
+| Shape | Settings |
+|---|---|
+| Rectangle | The defaults |
+| L | `cutout_units` = `squares`, `cutout_1` = `[7, 5, 5, 5]` |
+| U | `opening_width` = 400, `opening_depth` = 300, `cutout_1` = `[110, 0, 180, 80]` |
+| Hollow | `cutout_units` = `squares`, `cutout_1` = `[4, 4, 5, 3]` |
 
 ## Quick start
 
@@ -32,6 +41,8 @@ With every section in one file, use your slicer's "split to objects" and arrange
 If something can't fit, the console says what is wrong.
 
 ## Print a test first
+
+The default `tab_gap` fits well on the printer used for the example below, but printers differ.
 
 Set `show` to `tab test` to make two small corners that join with one tab, and print that before a full grid. Lower the piece with the slot onto the tab of the other one.
 
@@ -82,9 +93,19 @@ Squares that a cutout in mm touches are dropped, and what is left of them become
 | `bed_width`, `bed_depth` | 350 | Your printer's bed size (mm) |
 | `bed_margin` | 5 | Space kept free around the edge of the bed (mm) |
 | `tabs` | on | Small tabs that line the sections up |
-| `tab_gap` | 0.15 | Gap around each tab (mm) |
+| `tab_gap` | 0.05 | Gap around each tab (mm) |
 | `show` | assembled | What to show and export: assembled, print or tab test |
 | `piece` | 0 | Section to print. 0 means all of them |
+
+## Example: a storage case with a handle in the way
+
+The U shape above was made for a Harbor Freight Storehouse 20 bin storage case (item 93928), where the handle takes a bite out of one side. It took three sizes: the inside width, the inside depth, and a cutout for the handle. It prints as two sections.
+
+| Two sections | Joined | In the case | With bins |
+|---|---|---|---|
+| ![Two printed sections](example-storehouse-case/photo-sections.jpg) | ![The sections joined together](example-storehouse-case/photo-joined.jpg) | ![The grid in the empty case](example-storehouse-case/photo-in-case.jpg) | ![The case filled with Gridfinity bins](example-storehouse-case/photo-with-bins.jpg) |
+
+If you have the same case, the STL files are in [example-storehouse-case](example-storehouse-case/). They need a bed of at least 224 x 300 mm. For a smaller bed, use the settings above with your own bed size. Measure your case first, in case yours is different. The bins are not included.
 
 ## Good to know
 
@@ -103,5 +124,6 @@ Compatible with [Gridfinity](https://gridfinity.xyz/), created by Zack Freedman 
 
 ## Changes
 
+- **v1.2** (2026-12-28): tighter tabs, after a test print
 - **v1.1** (2026-12-28): added cutouts, for L, U and hollow shapes
 - **v1.0** (2026-12-27): first release

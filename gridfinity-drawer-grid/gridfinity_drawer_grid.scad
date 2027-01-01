@@ -36,6 +36,8 @@
  *   - Start at the front left and work right, then back. Lower each section
  *     onto the tabs of the ones already down.
  *
+ * v1.2 (2026-12-28)
+ *              - Tighter tabs, after a test print
  * v1.1 (2026-12-28)
  *              - Added cutouts, for L, U and hollow shapes
  * v1.0 (2026-12-27)
@@ -80,7 +82,7 @@ bed_margin = 5; // [0:1:30]
 // Small tabs that line the sections up
 tabs = true;
 // Gap around each tab (mm). Raise it if the sections won't go together
-tab_gap = 0.15; // [0:0.05:0.5]
+tab_gap = 0.05; // [0:0.05:0.5]
 
 /* [View] */
 // What to show and export
